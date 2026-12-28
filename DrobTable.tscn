@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://o2qkaxddpbun"]
+
+[ext_resource type="Script" uid="uid://b0ii8e6jnkdig" path="res://DrobTable.cs" id="1_dskhx"]
+[ext_resource type="StyleBox" uid="uid://dnr14aka3jxof" path="res://Thems/DrobTabelNorm_StyleBoxFlat.tres" id="1_lxmo3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rq1li"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[node name="DrobTable" type="PanelContainer" unique_id=893430407]
+offset_top = 76.0
+offset_right = 1152.0
+offset_bottom = 648.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("1_lxmo3")
+script = ExtResource("1_dskhx")
+
+[node name="HBox" type="VBoxContainer" parent="." unique_id=1376228402]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Top" type="Label" parent="HBox" unique_id=1387289523]
+layout_mode = 2
+text = "222"
+horizontal_alignment = 1
+
+[node name="Line" type="Panel" parent="HBox" unique_id=1076319460]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_rq1li")
+
+[node name="Down" type="Label" parent="HBox" unique_id=1731273500]
+layout_mode = 2
+text = "22"
+horizontal_alignment = 1
+
+[connection signal="gui_input" from="." to="." method="OnGuiInput"]
+[connection signal="gui_input" from="HBox/Top" to="." method="OnGuiInput"]
+[connection signal="gui_input" from="HBox/Line" to="." method="OnGuiInput"]
+[connection signal="gui_input" from="HBox/Down" to="." method="OnGuiInput"]
