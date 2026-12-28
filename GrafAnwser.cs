@@ -12,6 +12,12 @@ public partial class GrafAnwser : HSplitContainer {
 	Drob[,] orgs;
 	Drob[] func = new Drob[3];
 
+	Drob[,] jordanMat;
+	int[] jordanXi;
+	int jordanM;
+	int jordanN;
+	bool isJordanMode;
+
 	BigInteger max_float;
 	RichTextLabel answerText;
 	/*
@@ -25,7 +31,7 @@ public partial class GrafAnwser : HSplitContainer {
 		holst = GetNode<GrafHolst>("GrafhCont/SubViewportContainer/SubViewport/GrafHolst");
 		inputTables = GetNode<InputTables>("%InputTables");
 		answerText = GetNode<RichTextLabel>("PanelContainer/VBoxContainer/PanelContainer2/VBoxContainer/AnswerText");
-	
+
 		max_float = BigInteger.Parse("3402823466385288598117041834");
 	}
 
@@ -37,10 +43,11 @@ public partial class GrafAnwser : HSplitContainer {
 		holst.Clear();
 
 		int osi_long = 10_000_000;
-		holst.AddLine(((new Drob(osi_long, 1), new Drob(0,1)),(new Drob(-osi_long, 1), new Drob(0,1))), Colors.Black);
-		holst.AddLine(((new Drob(0,1), new Drob(osi_long, 1)),(new Drob(0, 1), new Drob(-osi_long, 1))), Colors.Black);
+		holst.AddLine(((new Drob(osi_long, 1), new Drob(0, 1)), (new Drob(-osi_long, 1), new Drob(0, 1))), Colors.Black);
+		holst.AddLine(((new Drob(0, 1), new Drob(osi_long, 1)), (new Drob(0, 1), new Drob(-osi_long, 1))), Colors.Black);
 
 		if (inputTables.colPerm - 1 == 2) {
+			isJordanMode = false;
 			orgs = new Drob[inputTables.colOgr + 2, 3];
 			orgs[inputTables.colOgr, 0] = 0;
 			orgs[inputTables.colOgr, 1] = 0;
@@ -64,7 +71,7 @@ public partial class GrafAnwser : HSplitContainer {
 
 			if (inputTables.c_graf_coaf[1].toDrob() != 0) {
 				orgs[inputTables.colOgr + 1, 0] = 0;
-				orgs[inputTables.colOgr + 1, 1] = inputTables.c_graf_coaf[1].toDrob();;
+				orgs[inputTables.colOgr + 1, 1] = inputTables.c_graf_coaf[1].toDrob(); ;
 				orgs[inputTables.colOgr + 1, 2] = 0;
 			}
 
@@ -123,17 +130,17 @@ public partial class GrafAnwser : HSplitContainer {
 				}
 			}
 			*/
-			
+
 			int n = mat.GetLength(1);   // n столбцов
 			int m = mat.GetLength(0);  // m строк
 
 			orgs = new Drob[m + 2, 3];
-			orgs[m,0] = 0;
-			orgs[m,1] = 0;
-			orgs[m,2] = 0;
-			orgs[m+1,0] = 0;
-			orgs[m+1,1] = 0;
-			orgs[m+1,2] = 0;
+			orgs[m, 0] = 0;
+			orgs[m, 1] = 0;
+			orgs[m, 2] = 0;
+			orgs[m + 1, 0] = 0;
+			orgs[m + 1, 1] = 0;
+			orgs[m + 1, 2] = 0;
 			for (int i = 0; i < m; i++) {
 				orgs[i, 2] = -mat[i, n - 1];
 				orgs[i, 1] = mat[i, n - 2];
@@ -153,21 +160,25 @@ public partial class GrafAnwser : HSplitContainer {
 				this.func[0] -= coaf * orgs[i, 0];
 			}
 
-			int dopY= x_i.Last();   
-			int dopX = x_i[x_i.Count() - 2];   
+			int dopY = x_i.Last();
+			int dopX = x_i[x_i.Count() - 2];
 
-			if(inputTables.c_graf_coaf[dopX].toDrob() != 0){
-				orgs[ m , 0] = inputTables.c_graf_coaf[dopX].toDrob();
-				orgs[ m , 1] = 0;
-				orgs[ m , 2] = 0;
+			if (inputTables.c_graf_coaf[dopX].toDrob() != 0) {
+				orgs[m, 0] = inputTables.c_graf_coaf[dopX].toDrob();
+				orgs[m, 1] = 0;
+				orgs[m, 2] = 0;
 			}
-			if(inputTables.c_graf_coaf[dopY].toDrob() != 0){
-				orgs[ m +1, 0] = 0;
-				orgs[ m +1, 1] = inputTables.c_graf_coaf[dopY].toDrob();
-				orgs[ m +1, 2] = 0;
+			if (inputTables.c_graf_coaf[dopY].toDrob() != 0) {
+				orgs[m + 1, 0] = 0;
+				orgs[m + 1, 1] = inputTables.c_graf_coaf[dopY].toDrob();
+				orgs[m + 1, 2] = 0;
 			}
 
-
+			isJordanMode = true;
+			jordanMat = mat;
+			jordanXi = x_i;
+			jordanM = m;
+			jordanN = n;
 
 			Osnov();
 		}
@@ -233,15 +244,15 @@ public partial class GrafAnwser : HSplitContainer {
 		bool ans_point_min_neogr = false;
 		foreach ((Drob x, Drob y) p in ans_point_min) {
 			holst.AddPoint(p, Colors.BlueViolet);
-			if(isDrobMaxFloat(p.x) || isDrobMaxFloat(p.y)){
+			if (isDrobMaxFloat(p.x) || isDrobMaxFloat(p.y)) {
 				ans_point_min_neogr = true;
 			}
 		}
-		
+
 		bool ans_point_max_neogr = false;
 		foreach ((Drob x, Drob y) p in ans_point_max) {
 			holst.AddPoint(p, Colors.HotPink);
-			if(isDrobMaxFloat(p.x) || isDrobMaxFloat(p.y)){
+			if (isDrobMaxFloat(p.x) || isDrobMaxFloat(p.y)) {
 				ans_point_max_neogr = true;
 			}
 		}
@@ -249,7 +260,7 @@ public partial class GrafAnwser : HSplitContainer {
 		bool ans_line_min_neogr = false;
 		foreach (var line in ans_line_min) {
 			holst.AddLine(line, Colors.BlueViolet);
-			if(isDrobMaxFloat(line.f.x) || isDrobMaxFloat(line.f.y) || isDrobMaxFloat(line.s.x) || isDrobMaxFloat(line.s.y)){
+			if (isDrobMaxFloat(line.f.x) || isDrobMaxFloat(line.f.y) || isDrobMaxFloat(line.s.x) || isDrobMaxFloat(line.s.y)) {
 				ans_line_min_neogr = true;
 			}
 		}
@@ -257,7 +268,7 @@ public partial class GrafAnwser : HSplitContainer {
 		bool ans_line_max_neogr = false;
 		foreach (var line in ans_line_max) {
 			holst.AddLine(line, Colors.HotPink);
-			if(isDrobMaxFloat(line.f.x) || isDrobMaxFloat(line.f.y) || isDrobMaxFloat(line.s.x) || isDrobMaxFloat(line.s.y)){
+			if (isDrobMaxFloat(line.f.x) || isDrobMaxFloat(line.f.y) || isDrobMaxFloat(line.s.x) || isDrobMaxFloat(line.s.y)) {
 				ans_line_max_neogr = true;
 			}
 		}
@@ -269,36 +280,51 @@ public partial class GrafAnwser : HSplitContainer {
 Ответ:
 	min:
 ";
-	if(!ans_point_min_neogr){
-		answerText.Text += $"[i][char=2131] [char=20F0] ([char=1D4CD]) =[/i] {ans_val_min}\n[i][char=1D4B3][char=20F0] =[/i] {PointsToString(ans_point_min)}\n";
+		if (!ans_point_min_neogr) {
+			answerText.Text += $"[i][char=2131] [char=20F0] ([char=1D4CD]) =[/i] {ans_val_min}\n[i][char=1D4B3][char=20F0] =[/i] {PointsToString(ans_point_min)}\n";
+			if (isJordanMode) 
+   				 answerText.Text += $"[i]x* =[/i] {PointsToOriginalString(ans_point_min)}\n";
+			
+		}
+		else {
+			answerText.Text += "[i][char=2131] [char=20F0] ([char=1D4CD]) =[/i] не ограничено\n[i][char=1D4B3][char=20F0] =[/i] не ограничено\n";
+		}
 
-	}
-	else {
-		answerText.Text += "[i][char=2131] [char=20F0] ([char=1D4CD]) =[/i] не ограничено\n[i][char=1D4B3][char=20F0] =[/i] не ограничено\n";
-	}
-	
-	if(!ans_line_min_neogr){
-		answerText.Text += $"[i]Отрезки : [/i]{LinesToString(ans_line_min)}\n";
-	}else{
-		answerText.Text += $"[i]Отрезки : [/i] не ограничено\n";
-	}
+		if (!ans_line_min_neogr) {
+			answerText.Text += $"[i]Отрезки : [/i]{LinesToString(ans_line_min)}\n";
+			
+			if (isJordanMode)
+				answerText.Text += $"[i]Отрезки : [/i]{LinesToOriginalString(ans_line_min)}\n";
 
-	answerText.Text += "	max:\n";
-	if(!ans_point_max_neogr){
-		answerText.Text += $"[i][char=2131] [char=20F0] ([char=1D4CD]) =[/i] {ans_val_max}\n";
-		answerText.Text += $"[i][char=1D4B3][char=20F0] =[/i] {PointsToString(ans_point_max)}\n";
-	}else{
-		answerText.Text += $"[i][char=2131] [char=20F0] ([char=1D4CD]) = не ограничено\n";
-		answerText.Text += $"[i][char=1D4B3][char=20F0] =[/i] не ограничено\n";
-	}
-	if(!ans_line_max_neogr){
-		answerText.Text += $"[i]Отрезки : [/i]{LinesToString(ans_line_max)}";
-	}else{
-		answerText.Text += $"[i]Отрезки : [/i] не ограниченно";
-	}
+		}
+		else {
+			answerText.Text += $"[i]Отрезки : [/i] не ограничено\n";
+		}
 
+		answerText.Text += "	max:\n";
+		if (!ans_point_max_neogr) {
+			answerText.Text += $"[i][char=2131] [char=20F0] ([char=1D4CD]) =[/i] {ans_val_max}\n";
+			answerText.Text += $"[i][char=1D4B3][char=20F0] =[/i] {PointsToString(ans_point_max)}\n";
 
+			if (isJordanMode) 
+				answerText.Text += $"[i]x* =[/i] {PointsToOriginalString(ans_point_max)}\n";
+		}
+		else {
+			answerText.Text += $"[i][char=2131] [char=20F0] ([char=1D4CD]) = не ограничено\n";
+			answerText.Text += $"[i][char=1D4B3][char=20F0] =[/i] не ограничено\n";
+		}
+		if (!ans_line_max_neogr) {
+			answerText.Text += $"[i]Отрезки : [/i]{LinesToString(ans_line_max)}\n";
+			if (isJordanMode)
+				answerText.Text += $"[i]Отрезки : [/i]{LinesToOriginalString(ans_line_max)}\n";
+		}
+		else {
+			answerText.Text += $"[i]Отрезки : [/i] не ограниченно\n";
+		}
 
+		
+
+		
 	}
 
 	public List<(Drob x, Drob y)> MakePolygon() {
@@ -417,7 +443,73 @@ public partial class GrafAnwser : HSplitContainer {
 		return ret;
 	}
 
-	private bool isDrobMaxFloat(Drob d){
+	private bool isDrobMaxFloat(Drob d) {
 		return (d.Top == max_float || d.Top == -max_float) && d.Down == 1;
 	}
+
+
+	private Drob[] ConvertToOriginal(Drob X, Drob Y) {
+		int nvars = jordanN - 1;
+		Drob[] x = new Drob[nvars];
+		for (int i = 0; i < nvars; i++) x[i] = new Drob(0, 1);
+
+		for (int i = 0; i < jordanM; i++) {
+			x[jordanXi[i]] = jordanMat[i, jordanN - 1]
+						   - jordanMat[i, jordanN - 3] * X
+						   - jordanMat[i, jordanN - 2] * Y;
+		}
+		x[jordanXi[jordanN - 3]] = X;
+		x[jordanXi[jordanN - 2]] = Y;
+
+		return x;
+	}
+
+	private string PointsToOriginalString(List<(Drob x, Drob y)> ps) {
+		if (!isJordanMode) return PointsToString(ps); // уже исходные
+
+		string ret = "";
+		for (int i = 0; i < ps.Count; i++) {
+			bool hasInf = isDrobMaxFloat(ps[i].x) || isDrobMaxFloat(ps[i].y);
+			if (hasInf) {
+				ret += "(не определено)";
+			}
+			else {
+				Drob[] xo = ConvertToOriginal(ps[i].x, ps[i].y);
+				ret += "(";
+				for (int j = 0; j < xo.Length; j++) {
+					ret += $"{xo[j]}";
+					if (j < xo.Length - 1) ret += "; ";
+				}
+				ret += ")";
+			}
+			if (i < ps.Count - 1) ret += ", ";
+		}
+		return ret;
+	}
+
+	private string LinesToOriginalString(List<((Drob x, Drob y) f, (Drob x, Drob y) s)> line) {
+		if (!isJordanMode) return LinesToString(line);
+
+		string ret = "";
+		for (int i = 0; i < line.Count; i++) {
+			ret += $"[ {FormatOriginalPoint(line[i].f)}, {FormatOriginalPoint(line[i].s)} ]";
+			if (i < line.Count - 1) ret += ", ";
+		}
+		return ret;
+	}
+
+	private string FormatOriginalPoint((Drob x, Drob y) p) {
+		if (isDrobMaxFloat(p.x) || isDrobMaxFloat(p.y))
+			return "(не определено)";
+
+		Drob[] xo = ConvertToOriginal(p.x, p.y);
+		string s = "(";
+		for (int j = 0; j < xo.Length; j++) {
+			s += $"{xo[j]}";
+			if (j < xo.Length - 1) s += "; ";
+		}
+		s += ")";
+		return s;
+	}
+
 }
