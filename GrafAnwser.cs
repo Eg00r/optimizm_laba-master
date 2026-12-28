@@ -193,7 +193,12 @@ public partial class GrafAnwser : HSplitContainer {
 			answerText.Text = "Множество пусто";
 			return;
 		}
+
 		holst.SetPolygon(polygon);
+		if(polygon.Count == 2) {
+			holst.AddLine((polygon[0], polygon[1]), Colors.White);
+
+		}
 
 		Drob ans_val_min = func[0] * polygon[0].x + func[1] * polygon[0].y + func[2];
 		List<(Drob x, Drob y)> ans_point_min = new List<(Drob x, Drob y)>();
@@ -453,6 +458,7 @@ public partial class GrafAnwser : HSplitContainer {
 		Drob[] x = new Drob[nvars];
 		for (int i = 0; i < nvars; i++) x[i] = new Drob(0, 1);
 
+		//x = C - AX - BY
 		for (int i = 0; i < jordanM; i++) {
 			x[jordanXi[i]] = jordanMat[i, jordanN - 1]
 						   - jordanMat[i, jordanN - 3] * X
