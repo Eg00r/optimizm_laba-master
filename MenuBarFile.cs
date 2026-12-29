@@ -80,6 +80,7 @@ public partial class MenuBarFile : PopupMenu {
 	bazisOptionButtonIndex
 	solverTypeIndex
 	bazis1 bazis2 bazis3 ... bazis[colPerm-1]
+	c1 c2 ... c[colPerm-1]
 	*/
 
 	public void SaveFile(String filePath) {
@@ -110,6 +111,13 @@ public partial class MenuBarFile : PopupMenu {
 
 				for(int i = 0; i < inputTables.colPerm -1; i++){
 					file.Write(inputTables.bazis[i]);
+					file.Write(" ");
+				}
+				file.WriteLine();
+
+				
+				for(int i = 0; i < inputTables.colPerm -1; i++){
+					file.Write(inputTables.c_graf_coaf[i]);
 					file.Write(" ");
 				}
 			}
@@ -166,6 +174,11 @@ public partial class MenuBarFile : PopupMenu {
 
 			for(int i = 0; i < colPerm - 1; i++){
 				inputTables.bazis[i].SetDrobUi(words[words_ind++]);
+			}
+
+			
+			for(int i = 0; i < colPerm - 1; i++){
+				inputTables.c_graf_coaf[i].SetDrobUi(words[words_ind++]);
 			}
 
 		}

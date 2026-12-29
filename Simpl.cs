@@ -149,25 +149,25 @@ class SimpTabel {
     public static SimpTabel SimplStep(SimpTabel tabl, uint s, uint r) {
         SimpTabel ret = new SimpTabel(tabl);
 
-        Drob razEl = 1 / tabl.tabl[s, r];
+        Drob razEl = 1 / tabl.tabl[r, s];
 
-        for (int j = 0; j < ret.colPerm; j++) {
-            ret.tabl[s, j] *= razEl;
+        for(uint i = 0 ; i < tabl.colPerm; i++) {
+            ret[r, i] = razEl * tabl[r, i];
+
         }
 
-        for (int i = 0; i < ret.colOgr; i++) {
-            ret.tabl[i, r] *= -razEl;
+        for(uint i = 0 ; i < tabl.colOgr; i++) {
+            ret[i, s] = - razEl * tabl[i, s];
+
         }
 
-        for (int i = 0; i < ret.colOgr; i++) {
-            if (i == s)
-                continue;
-            for (int j = 0; j < ret.colPerm; j++) {
-                if (j == r)
-                    continue;
+        for(uint i = 0 ; i < tabl.colOgr; i++) {
+            for(uint j = 0; j < tabl.colPerm; j++) {
+                if(j == i) continue;
 
-                ret.tabl[i, j] = tabl.tabl[i, j] - tabl.tabl[i, r] * ret.tabl[s, j];
+                ret[i, j] = tabl[i, j] - tabl[i, r] * tabl[r, j];
             }
+
         }
 
         ret.tabl[s, r] = razEl;
